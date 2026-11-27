@@ -22,6 +22,15 @@ def set_default_style(document):
     default_style.paragraph_format.space_after = Pt(0)
 
 
+def keep_signature_table_together(table):
+    for row in table.rows[:-1]:
+        for cell in row.cells:
+            for paragraph in cell.paragraphs:
+                paragraph.paragraph_format.keep_with_next = True
+    for cell in table.rows[-1].cells:
+        cell.paragraphs[-1].paragraph_format.space_after = Pt(6)
+
+
 def create_documents(org: str, tasks: dict, dones: dict, month: int, emp: str, year: int = 2025):
     base_dir = os.path.dirname(os.path.abspath(__file__))
     save_folder = os.path.join(base_dir, emp, 'data')
@@ -56,28 +65,28 @@ def create_act(creds: dict, org: str, tasks: dict, month: str, emp_creds: dict, 
     p.paragraph_format.first_line_indent = Pt(20)
     p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
-    r = p.add_run(f'''{creds['full_name']} ''')
+    r = p.add_run(f'''{creds['full_name']}, ''')
     r.bold = True
 
     _ = p.add_run(
-        f''' именуемое в дальнейшем «Заказчик», в {creds['directors_position_whos']} {creds['director_whos']}, действующего на основании Устава и Договора, с одной стороны и ''')
+        f'''именуемое в дальнейшем «Заказчик», в лице {creds['directors_position_whos']} {creds['director_whos']}, действующего на основании Устава и Договора, с одной стороны, и ''')
 
     r = p.add_run(f'{emp_creds["org_full"]}, ')
     r.bold = True
 
     _ = p.add_run(
-        f'''именуемый в дальнейшем «Исполнитель», с другой стороны, вместе именуемые «Стороны», составили настоящий акт (далее - Акт) к договору оказания услуг №{creds['contract_number']} от {creds['contract_date']}, техническое задание №б/н от 01.{month}.{year} г.:)''')
+        f'''именуемый в дальнейшем «Исполнитель», с другой стороны, вместе именуемые «Стороны», составили настоящий акт (далее — Акт) по договору оказания услуг №{creds['contract_number']} от {creds['contract_date']} и техническому заданию №б/н от 01.{month}.{year} г.''')
 
     _ = d.add_paragraph(f'''
-        1.Исполнителем оказаны следующие услуги:
+        1. Исполнителем оказаны следующие услуги:
     ''')
 
     for k, v in tasks.items():
-        _ = d.add_paragraph(f'    {k}')
+        d.add_paragraph(f'    {k}').paragraph_format.keep_with_next = True
         for task, time in v:
             _ = d.add_paragraph(f'        - {task} ({time} ч)')
 
-    _ = d.add_paragraph(f'''
+    closing = d.add_paragraph(f'''
         2. Вознаграждение Исполнителя составляет ____,__ (_____ рублей, __ копеек)
 
         3. Стороны не имеют претензий друг к другу.
@@ -86,6 +95,8 @@ def create_act(creds: dict, org: str, tasks: dict, month: str, emp_creds: dict, 
 
         5. Подписи сторон:
         ''')
+    closing.paragraph_format.keep_together = True
+    closing.paragraph_format.keep_with_next = True
 
     t = d.add_table(rows=3, cols=2)
     t.style = 'Table Grid'
@@ -124,6 +135,7 @@ def create_act(creds: dict, org: str, tasks: dict, month: str, emp_creds: dict, 
     c.add_paragraph()
     _ = c.add_paragraph(f'________________ {emp_creds["name"]}')
 
+    keep_signature_table_together(t)
     d.save(f'''{save_folder}/01.{month}.{year} {org} акт.docx''')
 
 
@@ -134,8 +146,8 @@ def create_tz(creds: dict, org: str, todo: dict, month: str, emp_creds: dict, sa
     p = d.add_paragraph(
         f'''
         Приложение № 1
-        к договору №б/н
-        от {emp_creds['date']}
+        к договору №{creds['contract_number']}
+        от {creds['contract_date']} г.
         '''
     )
     p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -151,7 +163,7 @@ def create_tz(creds: dict, org: str, todo: dict, month: str, emp_creds: dict, sa
     r.bold = True
 
     _ = p.add_run(
-        f'''именуемое в дальнейшем «Заказчик», в {creds['directors_position_whos']} {creds['director_whos']}, действующего на основании Устава и Договора, с одной стороны и ''')
+        f'''именуемое в дальнейшем «Заказчик», в лице {creds['directors_position_whos']} {creds['director_whos']}, действующего на основании Устава и Договора, с одной стороны, и ''')
 
     r = p.add_run(f'{emp_creds["org_full"]}, ')
     r.bold = True
@@ -167,14 +179,15 @@ def create_tz(creds: dict, org: str, todo: dict, month: str, emp_creds: dict, sa
     _ = d.add_paragraph('Задание:')
 
     for k, v in todo.items():
-        _ = d.add_paragraph(k)
+        d.add_paragraph(k).paragraph_format.keep_with_next = True
         for task, time in v:
             _ = d.add_paragraph(f'        - {task} ({time} ч)')
 
-    _ = d.add_paragraph('\nИТОГО:  стоимость услуг составит  ____,__ (_____ рублей __ копеек)\n')
+    d.add_paragraph('\nИТОГО:  стоимость услуг составит  ____,__ (_____ рублей __ копеек)\n').paragraph_format.keep_with_next = True
 
     p = d.add_paragraph('Подписи сторон:')
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.keep_with_next = True
     r = p.runs[0]
     r.bold = True
 
@@ -215,4 +228,5 @@ def create_tz(creds: dict, org: str, todo: dict, month: str, emp_creds: dict, sa
     c.add_paragraph()
     _ = c.add_paragraph(f'________________ {emp_creds["name"]}')
 
+    keep_signature_table_together(t)
     d.save(f'''{save_folder}/01.{month}.{year} {org} тз.docx''')
