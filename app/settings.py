@@ -146,6 +146,7 @@ BLACK_WORDS = [
     'багфикс',
     'ci',
     'откат',
+    'вернуть business_trip.py',
 ]
 
 PAYMENTS = {
@@ -154,6 +155,10 @@ PAYMENTS = {
             {'tz_date': '01.10.2026', 'act_date': '09.10.2026', 'amount': Decimal('147234.00')},
             {'tz_date': '05.10.2026', 'act_date': '16.10.2026', 'amount': Decimal('500000.00')},
             {'tz_date': '16.10.2026', 'act_date': '22.10.2026', 'amount': Decimal('140000.00')},
+        ],
+        (2026, 11): [
+            {'tz_date': '01.11.2026', 'act_date': '10.11.2026', 'amount': Decimal('147234.00')},
+            {'tz_date': '16.11.2026', 'act_date': '25.11.2026', 'amount': Decimal('139000.00')},
         ],
     },
 }

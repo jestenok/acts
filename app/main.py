@@ -9,7 +9,7 @@ from commits import save_tasks
 from docs import create_documents
 
 YEAR = 2026
-MONTH = 10
+MONTH = 11
 
 
 def main():
